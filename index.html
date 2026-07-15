@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POTERI BAKERY 特典クーポン</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #fdfaf6; padding: 20px; color: #4a3b32; }
+        .coupon-card { background: white; border: 2px dashed #dca3a3; border-radius: 10px; padding: 30px 20px; max-width: 350px; margin: 40px auto; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        h1 { font-size: 24px; margin-bottom: 5px; color: #c47a7a; }
+        .benefit { font-size: 28px; font-weight: bold; color: #e05a5a; margin: 20px 0; }
+        .note { font-size: 12px; color: #888; }
+        
+        /* 操作用ボタン・エリア */
+        .action-area { margin-top: 30px; }
+        .staff-btn { background: #c47a7a; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 25px; cursor: pointer; width: 80%; font-weight: bold; }
+        
+        /* 使用済み状態のスタイル */
+        .used { background: #eee !important; border-color: #aaa !important; color: #888 !important; }
+        .used .benefit { color: #888 !important; text-decoration: line-through; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="couponCard" class="coupon-card">
+        <div>POTERI BAKERY -TOKYO-</div>
+        <div class="benefit" id="benefitText">次回お会計時 10% OFF</div>
+        <p class="note">【重要】このページをブラウザのブックマーク（お気に入り）に登録するか「ホーム画面に追加」してご使用ください。</p>
+        
+        <div class="action-area" id="actionArea">
+            <p class="note" style="margin-bottom:10px;">【スタッフ確認用】会計時に店員がタップします</p>
+            <button class="staff-btn" onclick="useCoupon()">スタッフ確認（使用する）</button>
+        </div>
+        
+        <div id="usedMessage" class="hidden" style="font-size: 20px; font-weight: bold; color: #888; margin-top: 20px;">
+            【使用済み】<br>ありがとうございました
+        </div>
+    </div>
+
+    <script>
+      function useCoupon() {
+      if (confirm("クーポンを使用済みにします。本当によろしいですか？")) {
+        document.getElementById("couponCard").classList.add("used");
+        document.getElementById("actionArea").classList.add("hidden");
+        document.getElementById("usedMessage").classList.remove("hidden");
+        
+        // 使用した現在の「日時（ミリ秒）」を保存
+        var now = new Date().getTime();
+        localStorage.setItem("poteris_coupon_used_time", now);
+      }
+      }
+
+      window.onload = function() {
+      var usedTime = localStorage.getItem("poteris_coupon_used_time");
+    
+      if (usedTime) {
+        var now = new Date().getTime();
+        var hoursPassed = (now - usedTime) / (1000 * 60 * 60); // 時間換算
+        
+        // 24時間以内であれば強制的に使用済み状態にする
+        if (hoursPassed < 24) {
+            document.getElementById("couponCard").classList.add("used");
+            document.getElementById("actionArea").classList.add("hidden");
+            document.getElementById("usedMessage").classList.remove("hidden");
+        } else {
+            // 24時間以上経過していれば、古いデータを削除して再利用を許可（必要に応じて）
+            localStorage.removeItem("poteris_coupon_used_time");
+        }
+      }
+      }
+    </script>
+    
+</body>
+</html>
